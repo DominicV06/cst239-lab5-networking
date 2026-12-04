@@ -21,13 +21,13 @@ public class DataService {
                 new Person(3, "Charlie", 35)));
     }
 
-    public List<Person> getPeople() { return List.copyOf(people); }
+    public synchronized List<Person> getPeople() { return List.copyOf(people); }
 
-    public Person getPerson(int id) {
+    public synchronized Person getPerson(int id) {
         return people.stream().filter(p -> p.getId() == id).findFirst().orElse(null);
     }
 
-    public boolean addPerson(Person person) {
+    public synchronized boolean addPerson(Person person) {
         Objects.requireNonNull(person, "person");
         if (person.getId() <= 0 || person.getAge() < 0 || person.getName() == null || person.getName().isBlank()) {
             throw new IllegalArgumentException("Invalid person values");
@@ -36,13 +36,13 @@ public class DataService {
         return people.add(person);
     }
 
-    public Person deletePerson(int id) {
+    public synchronized Person deletePerson(int id) {
         Person person = getPerson(id);
         if (person != null) people.remove(person);
         return person;
     }
 
-    public List<Person> findByName(String text) {
+    public synchronized List<Person> findByName(String text) {
         if (text == null || text.isBlank()) throw new IllegalArgumentException("Name is required");
         String search = text.toLowerCase(Locale.ROOT);
         return people.stream()
